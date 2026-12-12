@@ -1,0 +1,94 @@
+{
+  "schema_version": 3,
+  "problem": "verified-ethereum",
+  "kind": "lemma",
+  "title": "EIP-8288 and leanVM: exact carrier criterion for a claim-only adapter and binding of the resolved table",
+  "claim": "CarrierAdapter.adapter_collision_complete_and_no_claim_only_adapter works after parsing the allowed 0x10 frames. Each transaction supplies its 32-byte carrying signature hash and a list of pinned LeanSphincsClaim values. For any claim-to-32-byte reading M of msghash, first replace zero M outputs by the carrying hash. Construct the guest list by sorting and deduplicating the effective (key, message) pairs in native byte order. Independently normalize by 96-byte triple order per transaction and again across the block. Both lists are strictly ordered, the guest list covers exactly the resolved pairs, and reordering that list as EIP triples recovers the two-level table exactly. Dropping the padded scheme word gives the 64-byte data_hash || key chunks. Across blocks, equality of tables, EIP hash inputs and native claimListPreimage values are equivalent. With other statement fields and IV fixed, equality of statementDigest is equivalent to equality of EIP hash inputs unless a pair in the two statements' collisionCandidates satisfies Collides. Even for an arbitrary matching opening and IV, either such a collision is exhibited or the opening recovers the expected IV, exact native list, table and get_deps_hash for every choice of DEPS_HASH. Conversely, the resolved table factors through the canonical pre-resolution claim list for all blocks iff M never outputs zero. For any zero-output claim the two blocks with carrier bytes (01,02) versus (01,03), each byte repeated 32 times, give different canonical tables. With identity M, key 44 repeated 32 times and zero message, both raw lists consist of the same two copies of that claim. Even the entire ordered raw claimListPreimage cannot determine the resolved table.",
+  "novelty": "The criterion concerns factorization, not injectivity of M or existence of a right inverse. A constant nonzero M permits the translation despite losing information, while identity fails despite being injective. The witness changes neither raw list nor number of distinct carriers. The positive construction resolves before deduplicating and changes sort order explicitly: the leanVM digest authenticates the exact normalized guest list from which a client recomputes the EIP commitment. No matching EIP digest is assumed. The proof uses the imported guest statement and concrete Keccak candidate pairs rather than a global hash-collision alternative. It does not infer equality or inequality of differently framed digest values from byte order.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/523",
+      "relationship": "Direct verified dependency. DigestBinds.result supplies the pinned statement-opening alternative and claim-list injectivity. It does not map block dependencies to statements."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/821",
+      "relationship": "Its Nat model already distinguishes a single zero row under different carriers and proves the expansion budget. Here the obstruction survives both normalizations at equal carrier count and yields a necessary and sufficient condition for a function on aggregated claims."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/233",
+      "relationship": "Analyzes scheme erasure and discards across schemes. This result only uses the draft's admissible 0x10 rows and proves exact preimage reflection there; no unrestricted collision alternative is used."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/132",
+      "relationship": "Explains the distinction between decoding and checking strict order. The native list here is constructed in strict key-first order, not assumed sorted by the decoder."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/237",
+      "relationship": "Corrects #70 and distinguishes claim-only readings of the undefined msghash from signature-dependent ones. We quantify over the former, with separate carrying context, and do not assume zero avoidance or infer inequality of different hashes."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/13",
+      "relationship": "Models block normalization and binding through a separate header matching premise and a transcribed statement. Here the guest is built from effective rows, the EIP hash is recovered from a pinned native opening, and claim-only factorization is characterized."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/336",
+      "relationship": "Studies normalized representation and inverse encoders under message and hash conditions. This theorem concerns the forward claim-to-block map with per-occurrence substitution and no injectivity premise."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/66",
+      "relationship": "Covers claim reordering, discards and tree binding in the earlier F5 model. We use the pinned guest, two-level dependency normalization, and a separate impossibility result before resolution."
+    }
+  ],
+  "research_direction": "IV-D: agreement between leanVM recursive aggregate public inputs and EIP-8288 transaction dependencies",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EIPs/blob/7188434ff8a816c192663fb8b150ae344ad52fa3/EIPS/eip-8288.md",
+        "title": "EIP-8288 dependency verification frames and block dependency digest",
+        "authors": [
+          "EIP-8288 authors"
+        ],
+        "relationship": "Lines 58–76, 91–120, 159–165 and 515 give the 0x10 layout, zero sentinel, nested deduplicate_and_sort, scheme-free digest input and a sentinel example. The theorem models sorted distinct output rather than a particular adjacent-dedup loop.",
+        "priority_evidence": "Pinned public draft at commit 7188434f; DEPS_HASH remains a parameter."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/LeanVmGuest.lean",
+        "title": "leanVM guest statement and collision candidates",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "Imports the actual LeanSphincsClaim, claimBytes, claimListPreimage, NodeStatement, statementDigest, collisionCandidates and Collides. Lines 57–112 and 245–261 specify the commitment and the permitted exception.",
+        "priority_evidence": "Policy v7 leanVM library revision b813e679, using 32-byte public keys and messages."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/crates/aggregation/src/proof.rs#L40-L65",
+        "title": "AggregateProof verifier ordering gate",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "Motivates the separate strict key-first ordering on the native list. At the same revision crates/claims/src/lib.rs:41–57 and 82–85 preserve the encoded order when decoding.",
+        "priority_evidence": "Pinned Rust source at b813e679, distinct from the Lean model imported for the proof."
+      }
+    ],
+    "discovery_basis": "Compared the public draft and pinned guest with merged and open adapter, sorting, zero-substitution and guest-binding work. In particular #330 treats sorting invariants and #693 treats recursive proof-frame extraction; neither is used as a proof dependency. The new question is precisely when forgetting transaction ownership before resolving the rows is sound."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/eip8288-carrier-adapter.json",
+    "reproduce": "Use pnp check research/submissions/eip8288-carrier-adapter.json --lean with the pinned Policy v7 image and the credited #523 bundle."
+  },
+  "dependencies": [
+    {
+      "id": "pr-523-7c03c9738852-d6f7d7439274",
+      "use": "Applies DigestBinds.result to matching statement digests and native claim-list preimages, and uses claimBytes_inj, sphincsBytes_inj and flatMap_inj from that bundle.",
+      "importance": "Supplies the actual Keccak binding reduction to the three guest candidate pairs and fixed-width decoding facts, leaving the carrier-sensitive canonicalization and factorization proof here."
+    }
+  ],
+  "attribution": {
+    "wallet": "0xd5994dab72861d3258b98449a9444f35d5aefebe",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Designed the carrier criterion, constructed the two-block witness, formalized the adapter and proved the commitment and impossibility results with AI assistance."
+  },
+  "limitations": "This is a specification theorem for the pinned 32-byte guest, not later leanVM revisions with 36-byte messages and keys. Inputs start after selecting and parsing allowed 0x10 frames. Carrying hashes are independent 32-byte context inputs, not constructed preimages of compute_sig_hash; no claim of realizability by particular signed Ethereum transactions. M may be identity or the 32 digest bytes of Keccak on the message, but the draft does not choose it and no zero preimage of Keccak is asserted. The aggregate must attest the effective messages: the proof does not convert signatures on original messages, establish signature validity or prove STARK soundness. It does not equate statementDigest with get_deps_hash, or infer table equality from equality under an arbitrary DEPS_HASH. The impossibility applies to pre-resolution claims only, not already resolved guest lists."
+}
